@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>雪夜圣诞树</title>
+<meta name="description" content="会下雪的 3D 圣诞树：点彩球奏《平安夜》，双击散成星河，长按放心形烟花，也能隔空手势。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="雪夜圣诞树">
+<meta property="og:description" content="会下雪的 3D 圣诞树：点彩球奏《平安夜》，双击散成星河，长按放心形烟花，也能隔空手势。">
+<meta property="og:url" content="https://8srtjm5hng-art.github.io/snowy-christmas-tree/">
+<meta property="og:image" content="https://8srtjm5hng-art.github.io/snowy-christmas-tree/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 18 26h7L13 42h38L39 26h7z' fill='%237fae8d'/%3E%3Cpath d='M29 42h6v12h-6z' fill='%238a5a4a'/%3E%3Ccircle cx='32' cy='8' r='4' fill='%23ffcf8f'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f8edf0;--soft:#d9c4d2;--panel:#251630;--line:#5a3a5e;--rose:#f3c3c8;--deep:#3a1030;--gold:#ffcf8f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:linear-gradient(#0b0a24,#2a1840 45%,#6b2f55 72%,#4a2a55 73%,#2e1c3d);color:var(--ink);font:16px/1.6 "Noto Serif SC","Songti SC",SimSun,serif}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;opacity:0;transition:opacity 1s}
+.up #stage{opacity:1}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;border-radius:12px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{position:fixed;left:max(4.5vw,16px);top:max(4.5vh,18px);display:flex;gap:8px;align-items:flex-start;writing-mode:vertical-rl;pointer-events:none;transition:opacity .9s}
+[data-mode=heart] header{opacity:0}
+[data-mode=heart] header button{pointer-events:none}
+h1{margin:0;font-weight:400;line-height:1.05}
+h1 button{writing-mode:vertical-rl;pointer-events:auto;padding:4px 2px;font:400 min(52px,calc(62vh / var(--n,4))) / 1.05 "Ma Shan Zheng","Kaiti SC",STKaiti,KaiTi,serif;letter-spacing:.06em;text-shadow:0 2px 18px #1a0a2a}
+#day{margin:0;font-size:15px;letter-spacing:.1em;color:var(--rose);text-shadow:0 1px 8px #1a0a2a;padding-top:8px}
+#dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:6px;padding:6px;background:#1f1229e0;border:1px solid var(--line);border-radius:20px}
+#dock button{min-width:52px;height:52px;padding:4px 8px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:13px;line-height:1.3;color:var(--soft);transition:background .2s,color .2s;white-space:nowrap}
+#dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#dock button:hover{background:#3a2347;color:var(--ink)}
+#dock button[aria-pressed=true]{background:var(--rose);color:var(--deep)}
+#modes,#tools{display:flex;gap:2px}
+#snowbox{display:flex;align-items:center;gap:10px;padding:0 12px;font-size:13px;color:var(--soft);border-inline:1px solid var(--line);height:44px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:112px;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:#7c5a80}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:#7c5a80}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#fff;border:4px solid var(--rose)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--rose)}
+#say{position:fixed;left:16px;right:16px;bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 78px);display:grid;justify-items:center;text-align:center;pointer-events:none;text-shadow:0 0 6px #1a0a2a,0 1px 12px #1a0a2a}
+#say p{grid-area:1/1;margin:0;align-self:end;transition:opacity .4s}
+#hint{font-size:15px;color:var(--ink)}
+#toast{font-size:18px;opacity:0;max-width:30em}
+#say.on #toast{opacity:1}#say.on #hint{opacity:0}
+#cam{position:fixed;right:max(16px,2vw);top:72px;width:148px;background:#1f1229e0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#cam canvas{display:block;width:100%;background:#120a1a}
+#cam p{margin:0;padding:6px 4px 6px 10px;display:flex;align-items:center;justify-content:space-between;font-size:13px}
+#cam button{min-width:44px;height:44px;margin:-8px 0;font-size:13px;color:var(--rose)}
+dialog{border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);padding:26px clamp(18px,4vw,34px) 28px;width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
+dialog::backdrop{background:#0b0616a8}
+dialog h2{font:400 34px/1.1 "Ma Shan Zheng","Kaiti SC",STKaiti,KaiTi,serif;margin:0 0 6px}
+dialog h3{font-size:17px;margin:18px 0 4px;color:var(--gold)}
+dialog p{margin:0;color:var(--soft);font-size:15px}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px}.x svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+#how-touch,#how-hand{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 24px}
+#how-touch li{padding:7px 0;border-bottom:1px solid #43294c}
+#how-hand li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #43294c}
+#how-hand svg{width:58px;height:58px;display:block}
+li b{display:block;font-weight:700}li span{color:var(--soft);font-size:15px}
+#write{width:min(440px,calc(100% - 24px))}
+#writeform{display:flex;gap:8px;margin-top:16px}
+#msg{flex:1;height:48px;padding:0 14px;border-radius:12px;border:1px solid #8a6490;background:#160c20}
+.go{height:48px;padding:0 18px;background:var(--rose);color:var(--deep);font-weight:700;white-space:nowrap}
+@media(max-width:760px){
+ #dock{flex-wrap:wrap;justify-content:center;gap:4px 6px;width:calc(100% - 24px);max-width:440px}
+ #modes{flex:none}#snowbox{flex:1;border:0;border-left:1px solid var(--line);padding:0 8px 0 12px}#snow{flex:1;width:60px}
+ #tools{width:100%;justify-content:space-around;border-top:1px solid var(--line);padding-top:4px}
+ #tools button{flex:1}
+ #say{bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 138px)}
+ h1 button{font-size:min(42px,calc(46vh / var(--n,4)))}
+ #cam{width:118px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-mode="tree">
+<canvas id="stage" aria-label="雪夜里的 3D 圣诞树，可拖动旋转"></canvas>
+<header>
+  <h1><button id="word" title="点一下，换成你想说的话">圣诞快乐</button></h1>
+  <p id="day"></p>
+</header>
+<div id="cam" hidden><canvas id="camview" width="296" height="222"></canvas><p><span id="camtext" role="status">摄像头开启中</span><button id="camoff">关闭</button></p></div>
+<div id="say"><p id="hint"></p><p id="toast" role="status"></p></div>
+<nav id="dock" aria-label="控制条">
+  <div id="modes">
+    <button data-m="tree" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3 7.5 9H10l-4 5h3l-4 5h14l-4-5h3l-4-5h2.500zM12 19v2.500"/></svg>圣诞树</button>
+    <button data-m="galaxy" aria-pressed="false"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"/><circle cx="12" cy="12" r="2.200"/><path d="M5 4v2M4 5h2M19 18v2M18 19h2"/></svg>星河</button>
+    <button data-m="heart" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20C5 15 3 11.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500c0 3-2 6.500-9 11.500z"/></svg>爱心</button>
+  </div>
+  <label id="snowbox" for="snow">雪<input id="snow" type="range" min="0" max="100" value="50" aria-label="雪的大小"></label>
+  <div id="tools">
+    <button id="music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg>音乐</button>
+    <button id="pen"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.500 4.500l3 3L8 19zM14 7l3 3"/></svg>写字</button>
+    <button id="hand" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 12V6.500a1.500 1.500 0 0 1 3 0V11V4.500a1.500 1.500 0 0 1 3 0V11V5.500a1.500 1.500 0 0 1 3 0V12V8.500a1.500 1.500 0 0 1 3 0V14c0 4-2.500 7-6.500 7-3 0-4.500-1.500-6-4L4 13.500c-.8-1.500 1-2.500 2-1.500z"/></svg>隔空</button>
+    <button id="how"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500v.1"/></svg>玩法</button>
+    <button id="full" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>全屏</button>
+  </div>
+</nav>
+
+<dialog id="write" aria-labelledby="wt">
+  <button class="x" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <h2 id="wt">写句话给 TA</h2>
+  <p>星光会在爱心里拼出这句话，最多 12 个字。</p>
+  <form id="writeform"><input id="msg" maxlength="12" autocomplete="off" aria-label="想说的话"><button class="go">点亮</button></form>
+</dialog>
+
+<dialog id="help" aria-labelledby="ht">
+  <button class="x" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <h2 id="ht">怎么玩</h2>
+  <h3>手指或鼠标</h3>
+  <ul id="how-touch">
+    <li><b>左右拖动</b><span>转动树，上下拖换视角</span></li>
+    <li><b>点彩球</b><span>一颗一音，连起来是《平安夜》</span></li>
+    <li><b>双击</b><span>散成星河，再双击聚回来</span></li>
+    <li><b>长按后松手</b><span>放心形烟花，按得越久越大</span></li>
+    <li><b>快速来回晃</b><span>抖落树上的积雪</span></li>
+    <li><b>双指或滚轮</b><span>凑近看松针，拉远看雪原</span></li>
+    <li><b>点礼物</b><span>拆出一句祝福</span></li>
+    <li><b>点小火车、雪人、夜空</b><span>各有各的反应</span></li>
+  </ul>
+  <h3>隔空手势</h3>
+  <p id="camnote">点“隔空”打开摄像头。画面只在你的设备上识别，不会上传，也不会保存。</p>
+  <ul id="how-hand">
+    <li><i data-hand="open"></i><div><b>张开手掌</b><span>散成星河</span></div></li>
+    <li><i data-hand="fist"></i><div><b>握拳</b><span>聚成圣诞树</span></div></li>
+    <li><i data-hand="heart"></i><div><b>比心</b><span>变成爱心，双手比也行</span></div></li>
+    <li><i data-hand="vee"></i><div><b>剪刀手</b><span>召来流星和雪橇</span></div></li>
+    <li><i data-hand="point"></i><div><b>伸出食指</b><span>指尖洒星光，碰响彩球</span></div></li>
+    <li><i data-hand="open"></i><div><b>左右移动、挥手</b><span>转动树；用力挥会抖落雪</span></div></li>
+  </ul>
+</dialog>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/tree.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/hands.js"></script>
+<script src="js/main.js"></script>
+<script>
+// 没有 WebGL 时给一句说明，别留空白
+if (!document.body.classList.contains('up')) document.getElementById('hint').textContent = '这个浏览器没有开启 3D 绘图（WebGL），换一个浏览器就能看到圣诞树。';
+</script>
+</body>
+</html>
